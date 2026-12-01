@@ -893,11 +893,36 @@
                 }, 1100);
             }
 
+            const ORACLE_STATS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxIzCVa_cWwjQnPqLV7SfL896sUGobLTq5YYu7100zPohe55pitYrw-Mk4z8YX7fi6d1Q/exec';
+            const MOOD_LABELS = {
+                guidance: 'Cần một lời chỉ dẫn',
+                nostalgia: 'Hơi chênh vênh, hoài niệm',
+                newstart: 'Chờ một khởi đầu mới',
+                whisper: 'Chỉ muốn nghe vũ trụ thì thầm'
+            };
+
+            function logOracleDraw(displayName, card) {
+                const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Điện thoại' : 'Máy tính';
+                fetch(ORACLE_STATS_ENDPOINT, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        name: displayName,
+                        mood: MOOD_LABELS[selectedMood] || selectedMood,
+                        cardName: `${card.roman} — ${card.name}`,
+                        auraName: card.auraName,
+                        device
+                    })
+                }).catch(() => {});
+            }
+
             function showCardResult(fated) {
                 const { card, reading, dateStr } = fated;
                 const displayName = userName || 'Lữ khách';
 
                 currentResult = { card, reading, displayName, dateStr };
+                logOracleDraw(displayName, card);
 
                 const preview = document.getElementById('auraCardPreview');
                 preview.style.setProperty('--aura-bg', card.bgGradient);
@@ -1061,7 +1086,7 @@
                 c.fillText(`DÀNH RIÊNG CHO ${displayName.toUpperCase()}`, 540, 1740);
                 c.fillStyle = 'rgba(240, 230, 210, 0.45)';
                 c.font = '500 21px Inter, sans-serif';
-                c.fillText('AURA ORACLE • DNH2506-DEL.GITHUB.IO', 540, 1790);
+                c.fillText('AURA-ORACLE-THONGDIEPVUTRU.PAGES.DEV', 540, 1790);
 
                 const link = document.createElement('a');
                 const safeSlug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'story';
